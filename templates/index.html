@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Eye Strain Detector</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">
+                    <i class="fas fa-eye"></i>
+                    <span>EyeGuard AI</span>
+                </div>
+                <span class="badge">LIVE</span>
+            </div>
+            <div class="header-right">
+                <div class="session-timer" id="sessionTimer">
+                    <i class="fas fa-clock"></i>
+                    <span>00:00:00</span>
+                </div>
+                <button class="btn btn-icon" id="btnReset" title="Reset Session">
+                    <i class="fas fa-redo"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Alert Banner -->
+        <div class="alert-banner hidden" id="alertBanner">
+            <div class="alert-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="alert-text" id="alertText"></div>
+            <button class="alert-dismiss" id="alertDismiss"><i class="fas fa-times"></i></button>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Video Feed -->
+            <div class="video-section">
+                <div class="video-container">
+                    <img src="/video_feed" alt="Eye Tracking Feed" id="videoFeed">
+                    <div class="video-overlay" id="videoOverlay">
+                        <div class="overlay-content">
+                            <i class="fas fa-video fa-3x"></i>
+                            <p>Connecting to camera...</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="face-status" id="faceStatus">
+                    <span class="status-dot offline"></span>
+                    <span>No face detected</span>
+                </div>
+            </div>
+
+            <!-- Dashboard -->
+            <div class="dashboard">
+                <!-- Strain Score Gauge -->
+                <div class="card strain-gauge-card">
+                    <h3><i class="fas fa-heartbeat"></i> Strain Level</h3>
+                    <div class="gauge-container">
+                        <svg class="gauge" viewBox="0 0 200 200">
+                            <circle class="gauge-bg" cx="100" cy="100" r="85"/>
+                            <circle class="gauge-fill" cx="100" cy="100" r="85" id="gaugeFill"/>
+                            <circle class="gauge-inner" cx="100" cy="100" r="70"/>
+                        </svg>
+                        <div class="gauge-value">
+                            <span class="gauge-number" id="strainScore">0</span>
+                            <span class="gauge-unit">%</span>
+                        </div>
+                    </div>
+                    <div class="strain-label" id="strainLabel">No Data</div>
+                </div>
+
+                <!-- Metrics Grid -->
+                <div class="metrics-grid">
+                    <!-- Blink Rate -->
+                    <div class="card metric-card">
+                        <div class="metric-icon blink-icon">
+                            <i class="fas fa-eye-slash"></i>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-value" id="blinkRate">0</span>
+                            <span class="metric-label">Blinks/min</span>
+                        </div>
+                        <div class="metric-bar">
+                            <div class="metric-bar-fill" id="blinkBar" style="width:0%"></div>
+                        </div>
+                        <div class="metric-range">
+                            <span>0</span><span>Normal: 15-20</span><span>40</span>
+                        </div>
+                    </div>
+
+                    <!-- Eye Openness -->
+                    <div class="card metric-card">
+                        <div class="metric-icon ear-icon">
+                            <i class="fas fa-low-vision"></i>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-value" id="earValue">0.00</span>
+                            <span class="metric-label">Eye Openness</span>
+                        </div>
+                        <div class="metric-bar">
+                            <div class="metric-bar-fill" id="earBar" style="width:0%"></div>
+                        </div>
+                        <div class="metric-range">
+                            <span>Closed</span><span>Open</span>
+                        </div>
+                    </div>
+
+                    <!-- Distance -->
+                    <div class="card metric-card">
+                        <div class="metric-icon dist-icon">
+                            <i class="fas fa-ruler-horizontal"></i>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-value" id="distValue">--</span>
+                            <span class="metric-label">Est. Distance (cm)</span>
+                        </div>
+                        <div class="metric-bar">
+                            <div class="metric-bar-fill" id="distBar" style="width:0%"></div>
+                        </div>
+                        <div class="metric-range">
+                            <span>20cm</span><span>Safe: 50+</span><span>100cm</span>
+                        </div>
+                    </div>
+
+                    <!-- Total Blinks -->
+                    <div class="card metric-card">
+                        <div class="metric-icon total-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="metric-info">
+                            <span class="metric-value" id="totalBlinks">0</span>
+                            <span class="metric-label">Total Blinks</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 20-20-20 Rule Timer -->
+                <div class="card break-card">
+                    <div class="break-header">
+                        <h3><i class="fas fa-mug-hot"></i> 20-20-20 Rule Timer</h3>
+                        <span class="break-subtitle">Every 20 min, look at 20ft for 20 sec</span>
+                    </div>
+                    <div class="break-timer-container">
+                        <div class="break-timer-ring">
+                            <svg class="break-svg" viewBox="0 0 120 120">
+                                <circle class="break-bg" cx="60" cy="60" r="52"/>
+                                <circle class="break-fill" cx="60" cy="60" r="52" id="breakFill"/>
+                            </svg>
+                            <div class="break-timer-text" id="breakTimerText">20:00</div>
+                        </div>
+                    </div>
+                    <div class="break-actions">
+                        <button class="btn btn-primary" id="btnTakeBreak">
+                            <i class="fas fa-coffee"></i> Take a Break
+                        </button>
+                        <button class="btn btn-secondary" id="btnEndBreak" style="display:none">
+                            <i class="fas fa-play"></i> End Break
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tips Section -->
+                <div class="card tips-card">
+                    <h3><i class="fas fa-lightbulb"></i> Eye Care Tips</h3>
+                    <div class="tips-list">
+                        <div class="tip"><i class="fas fa-check-circle"></i> Follow the 20-20-20 rule every 20 minutes</div>
+                        <div class="tip"><i class="fas fa-check-circle"></i> Blink consciously — aim for 15-20 blinks/min</div>
+                        <div class="tip"><i class="fas fa-check-circle"></i> Keep screen distance at 50-70cm</div>
+                        <div class="tip"><i class="fas fa-check-circle"></i> Adjust screen brightness to match surroundings</div>
+                        <div class="tip"><i class="fas fa-check-circle"></i> Use artificial tears if eyes feel dry</div>
+                        <div class="tip"><i class="fas fa-check-circle"></i> Ensure proper lighting — avoid glare</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Break Overlay -->
+    <div class="break-overlay hidden" id="breakOverlay">
+        <div class="break-overlay-content">
+            <i class="fas fa-eye fa-4x"></i>
+            <h2>Take a Break!</h2>
+            <p>Look at something 20 feet (6 meters) away</p>
+            <div class="break-countdown" id="breakCountdown">20</div>
+            <p class="break-hint">Keep your eyes relaxed and blink naturally</p>
+            <button class="btn btn-primary btn-lg" id="btnSkipBreak">Skip Break</button>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

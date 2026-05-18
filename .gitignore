@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual Environment
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# MediaPipe model (large file - download separately)
+face_landmarker.task
+
+# Generated reports (optional - uncomment if you don't want to track)
+# AI_Based_Eye_Strain_Detector_Skill_Development_Report.docx
+# report.pdf
+
+# Qoder cache
+.qoder/
